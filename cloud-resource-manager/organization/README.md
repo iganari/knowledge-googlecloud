@@ -73,6 +73,31 @@
 - `roles/logging.configWriter` は、ログシンクやログバケットなどのログ設定を変更できます。監査専任ユーザーの閲覧用途とは性質が異なるため、本パターンには含めません。
 - `roles/iam.securityAuditor` を監査専任ロールの候補として検討します。[TODO: 権限内容と付与可能なリソースの確認要]
 
+## パターン1とパターン3を兼ねるユーザー向けのロール一覧
+
+組織全体の横断閲覧と監査の両方を担当するユーザーに付与するロールの一覧です。パターン1とパターン3のロールに重複はありません。
+
+| 区分 | ロール名 | ロール ID | 主な用途 | 付与可能なリソース | 公式ドキュメント |
+|:--|:--|:--|:--|:--|:--|
+| パターン1 | Organization Viewer | roles/resourcemanager.organizationViewer | 組織の属性を閲覧します。 | 組織 | [リンク](https://cloud.google.com/resource-manager/docs/access-control-org) |
+| パターン1 | Folder Viewer | roles/resourcemanager.folderViewer | フォルダと、その配下のフォルダおよびプロジェクトを閲覧します。 | フォルダ以上 | [リンク](https://cloud.google.com/iam/docs/roles-permissions/resourcemanager) |
+| パターン1 | Browser | roles/browser | フォルダ、組織、プロジェクトの階層を閲覧します。プロジェクト内のリソースは閲覧できません。 | プロジェクト以上 | [リンク](https://cloud.google.com/resource-manager/docs/access-control-org) |
+| パターン1 | Organization Role Viewer | roles/iam.organizationRoleViewer | 組織と配下のプロジェクトにあるカスタムロールを閲覧します。 | 組織 | [リンク](https://cloud.google.com/iam/docs/roles-permissions/iam) |
+| パターン1 | Security Reviewer | roles/iam.securityReviewer | すべてのリソースと、それに設定された許可ポリシーを一覧表示します。 | [TODO: 付与可能なレベルの確認要] | [リンク](https://cloud.google.com/iam/docs/roles-permissions/iam) |
+| パターン1 | Cloud Asset Viewer | roles/cloudasset.viewer | 資産のメタデータを閲覧し、組織内のリソースを横断的に検索します。 | 組織、フォルダ、プロジェクト | [リンク](https://cloud.google.com/asset-inventory/docs/access-control) |
+| パターン1 | Compute Network Viewer | roles/compute.networkViewer | ネットワークに関するリソースの構成を読み取り専用で閲覧します。 | インスタンス以上 | [リンク](https://cloud.google.com/iam/docs/roles-permissions/compute) |
+| パターン1 | Service Management Quota Viewer（Beta） | roles/servicemanagement.quotaViewer | サービスのクォータを閲覧します。 | プロジェクト以上 | [リンク](https://cloud.google.com/iam/docs/roles-permissions/servicemanagement) |
+| パターン3 | Logs Viewer | roles/logging.viewer | `_Required` バケットと `_Default` バケットのログを閲覧します。データアクセス監査ログは含まれません。 | プロジェクト以上 | [リンク](https://cloud.google.com/logging/docs/access-control) |
+| パターン3 | Private Logs Viewer | roles/logging.privateLogViewer | Logs Viewer の権限に加えて、データアクセス監査ログなどのプライベートログを閲覧します。 | プロジェクト以上 | [リンク](https://cloud.google.com/logging/docs/access-control) |
+| パターン3 | Access Context Manager Reader | roles/accesscontextmanager.policyReader | アクセスポリシーを読み取り専用で閲覧します。組織レベルのアクセスポリシーを対象とします。 | 組織 | [リンク](https://cloud.google.com/access-context-manager/docs/access-control) |
+| パターン3 | Organization Policy Viewer | roles/orgpolicy.policyViewer | 組織のポリシー（制約）の設定内容を閲覧します。 | プロジェクト以上 | [リンク](https://cloud.google.com/iam/docs/roles-permissions/orgpolicy) |
+| パターン3 | Security Center Findings Viewer | roles/securitycenter.findingsViewer | Security Command Center の検出結果を閲覧します。 | 組織、フォルダ、プロジェクト | [リンク](https://docs.cloud.google.com/security-command-center/docs/access-control-org) |
+
+### 前提
+
+- `roles/cloudasset.viewer` は、`roles/serviceusage.serviceUsageConsumer` と組み合わせて使用します。
+- `roles/logging.privateLogViewer` は、データアクセス監査ログを閲覧する場合に必要です。付与対象は監査担当者に限定します。
+
 ## 注意点
 
 - 組織ノードへの付与は、配下のすべてのプロジェクトとリソースに影響します。付与前に、影響範囲を確認します。
@@ -89,3 +114,4 @@
 | 2026-12-01 | `roles/reader` を削除 | 基本ロールは広範な権限を含むため、推奨対象外としたため |
 | 2026-12-01 | `roles/logging.privateLogViewer` をパターン3に移動 | 監査ログを閲覧する用途に該当するため |
 | 2026-12-01 | 課金管理（パターン2）を追加 | 課金管理に特化したユーザーへの付与方針を明確にするため |
+| 2026-12-01 | パターン1とパターン3を兼ねるユーザー向けのロール一覧を追加 | 横断閲覧と監査の両方を担当するユーザーのロールを一覧で確認できるようにするため |
