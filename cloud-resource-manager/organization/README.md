@@ -42,6 +42,7 @@
 | RG-VIEW-03 | ネットワーク構成の閲覧 | Compute Network Viewer | roles/compute.networkViewer | Cloud VPN（VPN ゲートウェイとトンネル）、VPC ネットワーク、サブネット、ファイアウォール、Cloud Router、Cloud Interconnect の構成を読み取り専用で閲覧します。Shared VPC の設定は [TODO: テスト環境での閲覧可否の確認要] | インスタンス以上 | [リンク](https://cloud.google.com/iam/docs/roles-permissions/compute) |
 | RG-VIEW-04 | カスタムロールの閲覧 | Organization Role Viewer | roles/iam.organizationRoleViewer | 組織と配下のプロジェクトにあるカスタムロールを閲覧します。 | 組織 | [リンク](https://cloud.google.com/iam/docs/roles-permissions/iam) |
 | RG-VIEW-05 | クォータの閲覧 | Quota Viewer（Beta） | roles/servicemanagement.quotaViewer | サービスのクォータを閲覧します。 | プロジェクト以上 | [リンク](https://cloud.google.com/iam/docs/roles-permissions/servicemanagement) |
+| RG-VIEW-06 | セキュリティ資産の閲覧 | Security Center Assets Viewer | roles/securitycenter.assetsViewer | Security Command Center の資産を閲覧します。検出結果は RG-AUDIT-05 で扱います。 | プロジェクト以上 | [リンク](https://docs.cloud.google.com/security-command-center/docs/access-control-org) |
 
 ## 課金系のロールグループ（RG-BILL）
 
@@ -96,6 +97,7 @@
 | roles/iam.securityReviewer | すべてのリソースと許可ポリシーを一覧表示できる広い権限を持ちます。IAM ポリシーの横断検索は Cloud Asset Viewer で行えるため、採用しません。 |
 | roles/logging.configWriter | ログシンクやログバケットなどのログ設定を変更できるため、閲覧用途のロールグループには含めません。 |
 | roles/compute.xpnAdmin | Shared VPC の設定を変更できる管理者ロールのため、閲覧系のロールグループには含めません。 |
+| roles/securitycenter.adminViewer | 組織レベルで資産、検出結果、攻撃パスをすべて閲覧できるため、RG-VIEW-06 と RG-AUDIT-05 の権限と重複します。また、閲覧範囲が広くなるため採用しません。 |
 | 基本ロール（Owner、Editor、Viewer など） | 広範な権限を含み、最小権限の原則に反するためです。 |
 
 ### 追加で確認するロール
@@ -123,3 +125,6 @@
 | 2026-12-01 | `roles/logging.privateLogViewer` を監査系のロールグループ（RG-AUDIT-02）に移動 | 監査ログを閲覧する用途に該当するため |
 | 2026-12-01 | 課金系のロールグループ（RG-BILL）を追加 | 課金管理に特化したユーザーへの付与方針を明確にするため |
 | 2026-12-01 | `roles/compute.networkViewer` の用途に Cloud VPN、VPC ネットワーク、サブネット、ファイアウォール、Cloud Router、Cloud Interconnect を明記し、Shared VPC の閲覧可否を `[TODO]` として追加 | ネットワーク構成の閲覧可否に関する問い合わせがあり、公式ドキュメントで確認できた範囲を明記するため |
+| 2026-12-01 | ロールグループ RG-VIEW-06（セキュリティ資産の閲覧、`roles/securitycenter.assetsViewer`）を追加 | 追加候補のうち、閲覧系として採用することを選択したため |
+| 2026-12-01 | `roles/securitycenter.adminViewer` を採用しないロールとして整理 | RG-VIEW-06 と RG-AUDIT-05 と権限が重複し、閲覧範囲も広くなるため |
+| 2026-12-01 | 変更系のロールグループ（RG-PROJ-01、RG-FOLDER-01、RG-TAG-01、RG-AUDIT-06、RG-GOV-01、RG-NET-01）は今回は追加せず、提案に留める | 追加の是非を検討中のため。採用する場合は閲覧系と分けた区分（RG-MGMT）を設ける方針 |
