@@ -44,6 +44,23 @@
 | RG-VIEW-05 | クォータの閲覧 | Quota Viewer（Beta） | roles/servicemanagement.quotaViewer | サービスのクォータを閲覧します。 | プロジェクト以上 | [リンク](https://cloud.google.com/iam/docs/roles-permissions/servicemanagement) |
 | RG-VIEW-06 | セキュリティ資産の閲覧 | Security Center Assets Viewer | roles/securitycenter.assetsViewer | Security Command Center の資産を閲覧します。検出結果は RG-AUDIT-05 で扱います。 | プロジェクト以上 | [リンク](https://docs.cloud.google.com/security-command-center/docs/access-control-org) |
 
+### roles/browser と roles/viewer の違い
+
+| 項目 | roles/browser（Browser） | roles/viewer（Viewer） |
+|:--|:--|:--|
+| 種類 | 事前定義ロール | 旧基本ロール（レガシー） |
+| 閲覧できる範囲 | フォルダ、組織、プロジェクトの階層と、それらの許可ポリシー | すべてのサービスのリソースとその構成、データ（読み取りのみ） |
+| リソースの内容 | 閲覧できません | 閲覧できます |
+| 含まれる権限の規模 | 階層の閲覧に必要な少数の権限のみ | 数千の権限を含みます |
+| IAM 条件の付与 | 公式ドキュメントで確認が必要です。[TODO: IAM 条件の対応確認要] | 旧基本ロールのため、IAM 条件を付けられません |
+| 付与可能なリソース | プロジェクト以上 | [TODO: 付与可能なレベルの確認要] |
+| 本ドキュメントでの扱い | RG-VIEW-01 として採用します | 採用しません（最小権限の原則に反するため） |
+
+- Browser は、組織の階層を確認したいだけのユーザーに向いています。リソースの設定やデータは閲覧できないため、影響範囲が限定されます。
+- Viewer は、組織内のすべてのサービスの情報を読めるため、組織ノードに付与すると影響範囲が非常に広くなります。
+- Viewer の後継として、Reader（`roles/reader`）が公式ドキュメントで挙げられています。ただし、Reader もすべてのサービスに効く基本ロールのため、最小権限の原則から外れるため採用しません。
+- 公式ドキュメントでは、基本ロールは本番環境では付与せず、より限定された事前定義ロールを使うことを推奨しています。
+
 ## 課金系のロールグループ（RG-BILL）
 
 ### 付与先の考え方
@@ -98,7 +115,7 @@
 | roles/logging.configWriter | ログシンクやログバケットなどのログ設定を変更できるため、閲覧用途のロールグループには含めません。 |
 | roles/compute.xpnAdmin | Shared VPC の設定を変更できる管理者ロールのため、閲覧系のロールグループには含めません。 |
 | roles/securitycenter.adminViewer | 組織レベルで資産、検出結果、攻撃パスをすべて閲覧できるため、RG-VIEW-06 と RG-AUDIT-05 の権限と重複します。また、閲覧範囲が広くなるため採用しません。 |
-| 基本ロール（Owner、Editor、Viewer など） | 広範な権限を含み、最小権限の原則に反するためです。 |
+| 基本ロール（Owner、Editor、Viewer など） | 広範な権限を含み、最小権限の原則に反するためです。roles/viewer と roles/browser の違いは、「roles/browser と roles/viewer の違い」を参照してください。 |
 
 ### 追加で確認するロール
 
@@ -128,3 +145,5 @@
 | 2026-12-01 | ロールグループ RG-VIEW-06（セキュリティ資産の閲覧、`roles/securitycenter.assetsViewer`）を追加 | 追加候補のうち、閲覧系として採用することを選択したため |
 | 2026-12-01 | `roles/securitycenter.adminViewer` を採用しないロールとして整理 | RG-VIEW-06 と RG-AUDIT-05 と権限が重複し、閲覧範囲も広くなるため |
 | 2026-12-01 | 変更系のロールグループ（RG-PROJ-01、RG-FOLDER-01、RG-TAG-01、RG-AUDIT-06、RG-GOV-01、RG-NET-01）は今回は追加せず、提案に留める | 追加の是非を検討中のため。採用する場合は閲覧系と分けた区分（RG-MGMT）を設ける方針 |
+| 2026-12-04 | 「roles/browser と roles/viewer の違い」の節を追加 | 閲覧系のロール選定で、roles/browser と roles/viewer の違いを確認できるようにするため |
+| 2026-12-04 | 「roles/browser と roles/viewer の違い」の節に、後継の roles/reader を追記 | Viewer の後継として公式に挙げられているロールを明記し、採用しない理由（基本ロールであり最小権限の原則から外れること）を残すため |
